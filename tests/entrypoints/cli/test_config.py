@@ -33,8 +33,8 @@ def test_config_voice_unknown_lists_names_and_writes_nothing(
     assert main(["config", "voice", "nobody"]) == 1
     err = capsys.readouterr().err
     assert "unknown voice 'nobody'" in err
-    assert "available: f1-warm, f2-narrator" in err
-    assert "v0-default" in err
+    assert "available: f2-narrator, f3-bright" in err
+    assert "f3-bright" in err
     assert _config(home).read_text() == before
 
 
@@ -42,7 +42,7 @@ def test_config_show_prints_the_effective_settings(
     wire: FakeWire, home: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _config(home).parent.mkdir(parents=True, exist_ok=True)
-    _config(home).write_text('voice = "m1-calm"\n[service]\nidle_timeout = "90s"\n')
+    _config(home).write_text('voice = "f3-bright"\n[service]\nidle_timeout = "90s"\n')
     monkeypatch.setenv("VOXLEKTOR_BASE_LANG", "en")
     assert main(["config", "show"]) == 0
     out = capsys.readouterr().out
@@ -50,7 +50,7 @@ def test_config_show_prints_the_effective_settings(
     assert lines[0] == f"# effective settings; file: {_config(home)}"
     assert lines[1:] == [
         'engine = "omnivoice"',
-        'voice = "m1-calm"',
+        'voice = "f3-bright"',
         'lang = "auto"',
         'base_lang = "en"',
         "rate = 1.0",
@@ -75,13 +75,13 @@ def test_config_show_of_a_profile_overlays_default(
 ) -> None:
     _config(home).write_text(
         "config_version = 2\n[profiles.default]\nrate = 1.5\nvolume = 30\n"
-        '[profiles.claude]\nrate = 1.25\nvoice = "m1-calm"\n'
+        '[profiles.claude]\nrate = 1.25\nvoice = "f3-bright"\n'
     )
     monkeypatch.setenv("VOXLEKTOR_STEPS", "8")
     assert main(["config", "show", "--profile", "claude"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[0] == f"# effective settings of profile claude; file: {_config(home)}"
-    assert 'voice = "m1-calm"' in lines
+    assert 'voice = "f3-bright"' in lines
     assert "rate = 1.25" in lines
     assert "volume = 30" in lines
     assert "steps = 8" in lines

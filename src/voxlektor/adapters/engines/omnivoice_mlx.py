@@ -32,7 +32,12 @@ from mlx_audio.tts.models.omnivoice.utils import create_voice_clone_prompt
 from mlx_audio.tts.utils import load_model
 
 from voxlektor.adapters.engines.omnivoice_model import OMNIVOICE_REVISION, REPO
-from voxlektor.adapters.engines.omnivoice_pace import ref_lang, ref_pace, target_seconds
+from voxlektor.adapters.engines.omnivoice_pace import (
+    layer_penalty,
+    ref_lang,
+    ref_pace,
+    target_seconds,
+)
 from voxlektor.contracts.engine import (
     ENGINE_API,
     AudioChunk,
@@ -42,7 +47,7 @@ from voxlektor.contracts.engine import (
     VoiceRef,
 )
 
-NUM_STEPS = 16
+NUM_STEPS = 12
 LANGS = {"pl": "polish", "en": "english"}
 PROMPT_FORMAT = 2  # 2: + the voice's pace and reference language (native rate)
 _SAMPLE_RATE = 24000
@@ -69,6 +74,7 @@ class _Model(Protocol):
         ref_tokens: mx.array,
         ref_text: str,
         duration_s: float,
+        layer_penalty_factor: float,
     ) -> Iterator[_Result]: ...
 
 
@@ -205,6 +211,7 @@ class OmniVoiceEngine:
             ref_tokens=mx.array(data.tokens),
             ref_text=data.ref_text,
             duration_s=duration_s,
+            layer_penalty_factor=layer_penalty(num_steps),
         )
         try:
             for result in results:

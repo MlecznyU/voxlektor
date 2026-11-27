@@ -31,7 +31,7 @@ def _sim(
     history: int = 20,
     engine: FakeEngine | None = None,
 ) -> Simulator:
-    refs = [VoiceRef(n, Path(f"/voices/{n}/ref.wav"), n) for n in ("m1-calm", "v0-default")]
+    refs = [VoiceRef(n, Path(f"/voices/{n}/ref.wav"), n) for n in ("f2-narrator", "m1-calm")]
     clock = FakeClock()
     settings = Settings(engine=EngineId("fake"), floor_grace_s=grace, ahead=ahead, history=history)
     session = Session(settings, VoiceCatalog(InMemoryVoiceRepository(refs)), clock)

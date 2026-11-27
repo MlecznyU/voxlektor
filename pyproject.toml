@@ -1,6 +1,6 @@
 [project]
 name = "voxlektor"
-version = "0.4.0"
+version = "0.4.1"
 description = "Local text-to-speech service and CLI"
 readme = "README.md"
 license = "Apache-2.0"
@@ -49,6 +49,7 @@ dev = [
     "ruff",
     "import-linter>=2.1",
     "poethepoet",
+    "mlx-whisper>=0.4.3",
 ]
 
 [build-system]

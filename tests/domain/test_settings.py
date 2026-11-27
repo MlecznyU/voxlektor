@@ -16,7 +16,7 @@ from voxlektor.domain.types import EngineId, VoiceName
 def test_defaults() -> None:
     settings = merge_layers()
     assert settings == Settings()
-    assert (settings.engine, settings.voice, settings.lang) == ("omnivoice", "v0-default", "auto")
+    assert (settings.engine, settings.voice, settings.lang) == ("omnivoice", "m1-calm", "auto")
     assert (settings.rate, settings.idle_timeout_s, settings.autostart) == (1.0, 600, True)
     assert (settings.history, settings.ahead) == (20, 2)
     assert settings.base_lang == "pl"
@@ -32,7 +32,7 @@ def test_precedence_defaults_file_env_flags() -> None:
     file = {"voice": "from-file", "rate": 1.1}
     env = {"voice": "from-env", "rate": 1.2}
     flags = {"voice": "from-flags"}
-    assert merge_layers().voice == "v0-default"
+    assert merge_layers().voice == "m1-calm"
     assert merge_layers(file).voice == "from-file"
     assert merge_layers(file, env).voice == "from-env"
     merged = merge_layers(file, env, flags)

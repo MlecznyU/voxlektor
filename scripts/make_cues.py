@@ -16,7 +16,7 @@ from voxlektor.contracts.engine import VoiceRef
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "src" / "voxlektor" / "bundled_cues" / "stopped_en.wav"
 ENGINE = "omnivoice"
-VOICE = "v0-default"
+VOICE = "m1-calm"
 LANG = "en"
 TEXT = "Reading stopped because of an error. Run vxl status for details."
 

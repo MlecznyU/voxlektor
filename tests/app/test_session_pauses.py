@@ -15,7 +15,7 @@ from voxlektor.testing.simulator import Simulator
 
 
 def _sim(*, grace: int = 8, ahead: int = 2, steps: int = 16) -> Simulator:
-    refs = [VoiceRef(n, Path(f"/voices/{n}/ref.wav"), n) for n in ("m1-calm", "v0-default")]
+    refs = [VoiceRef(n, Path(f"/voices/{n}/ref.wav"), n) for n in ("f2-narrator", "m1-calm")]
     clock = FakeClock()
     settings = Settings(engine=EngineId("fake"), floor_grace_s=grace, ahead=ahead, steps=steps)
     session = Session(settings, VoiceCatalog(InMemoryVoiceRepository(refs)), clock)

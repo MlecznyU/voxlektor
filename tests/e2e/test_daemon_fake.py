@@ -162,7 +162,7 @@ def test_protocol_errors_come_back_as_error_replies(daemon: _Running) -> None:
     voice = request(daemon.socket, _line("speak", text="hello", voice="nobody"))
     assert voice.error is not None
     assert voice.error.code is p.ErrorCode.unknown_voice
-    assert "v0-default" in voice.error.message
+    assert "m1-calm" in voice.error.message
     assert request(daemon.socket, _line("status")).ok  # the daemon still serves
 
 

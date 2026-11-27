@@ -43,10 +43,10 @@ def test_bare_words_are_text_for_say(wire: FakeWire) -> None:
 
 
 def test_speak_flags_go_into_the_request(wire: FakeWire) -> None:
-    assert main(["-v", "m1-calm", "-r", "1.25", "hej"]) == 0
+    assert main(["-v", "f3-bright", "-r", "1.25", "hej"]) == 0
     req = _speak(wire)
     assert req["text"] == "hej"
-    assert req["voice"] == "m1-calm"
+    assert req["voice"] == "f3-bright"
     assert req["rate"] == 1.25
     assert req["lang"] == "auto"
     assert req["now"] is False
@@ -63,11 +63,11 @@ def test_long_flags_lang_and_now(wire: FakeWire) -> None:
 def test_effective_settings_fill_what_flags_leave_out(
     wire: FakeWire, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("VOXLEKTOR_VOICE", "f1-warm")
+    monkeypatch.setenv("VOXLEKTOR_VOICE", "zoe-spark")
     monkeypatch.setenv("VOXLEKTOR_RATE", "1.5")
     assert main(["-r", "1.25", "hi"]) == 0
     req = _speak(wire)
-    assert req["voice"] == "f1-warm"
+    assert req["voice"] == "zoe-spark"
     assert req["rate"] == 1.25
 
 
@@ -100,10 +100,10 @@ def test_piped_text_is_read(wire: FakeWire, monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_piped_text_with_flags_only(wire: FakeWire, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "stdin", io.StringIO("Piped."))
-    assert main(["-v", "m1-calm"]) == 0
+    assert main(["-v", "f3-bright"]) == 0
     req = _speak(wire)
     assert req["text"] == "Piped."
-    assert req["voice"] == "m1-calm"
+    assert req["voice"] == "f3-bright"
 
 
 @pytest.mark.parametrize("argv", [[], ["--help"]], ids=["no-args-tty", "help"])
@@ -155,22 +155,22 @@ def test_double_dash_reads_dash_words(wire: FakeWire) -> None:
 def test_every_say_option_form_is_accepted(wire: FakeWire, home: Path) -> None:
     notes = home / "n.txt"
     notes.write_text("from a file")
-    assert main(["--rate=1.5", "--voice", "m1-calm", "--lang=en", "--now", "-", "x"]) == 0
+    assert main(["--rate=1.5", "--voice", "f3-bright", "--lang=en", "--now", "-", "x"]) == 0
     req = _speak(wire)
     assert (req["rate"], req["voice"], req["lang"], req["now"], req["text"]) == (
         1.5,
-        "m1-calm",
+        "f3-bright",
         "en",
         True,
         "- x",
     )
-    assert main(["-f", str(notes), "-l", "pl", "-r1.25", "-vm1-calm"]) == 0
+    assert main(["-f", str(notes), "-l", "pl", "-r1.25", "-vf3-bright"]) == 0
     last = wire.requests[-1]
     assert (last["text"], last["lang"], last["rate"], last["voice"]) == (
         "from a file",
         "pl",
         1.25,
-        "m1-calm",
+        "f3-bright",
     )
 
 
@@ -218,9 +218,9 @@ def test_error_replies_map_to_exit_codes(
 def test_unknown_voice_reply_lists_the_voices(
     wire: FakeWire, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    wire.fail("speak", "unknown_voice", "unknown voice 'nobody'; available: m1-calm, v0-default")
+    wire.fail("speak", "unknown_voice", "unknown voice 'nobody'; available: f2-narrator, m1-calm")
     assert main(["-v", "nobody", "hi"]) == 1
-    assert "available: m1-calm, v0-default" in capsys.readouterr().err
+    assert "available: f2-narrator, m1-calm" in capsys.readouterr().err
 
 
 def test_service_unavailable_exits_2(wire: FakeWire, capsys: pytest.CaptureFixture[str]) -> None:

@@ -38,7 +38,8 @@ MARGIN = 1.05
 TAIL_S = 0.3
 MAX_PACE = 18.0
 MIN_SECONDS = 0.5  # the library's own floor is 10 frames (0.4 s)
-# Plausible speaking paces (speech weight per second); the bundled voices measure 11.2-14.5.
+# Plausible speaking paces (speech weight per second); the 8 voices bundled on 2026-11-16
+# measured 11.2-14.5.
 PACE_RANGE = (8.0, 18.0)
 
 # pace(lang) = ref_pace * LANG_CORRECTION[(reference language, lang)]; 1.0 when they match.
@@ -105,3 +106,23 @@ def target_seconds(text: str, lang: str, pace: float, reference_lang: str, rate:
     weight = speech_weight(text.strip())
     spoken = weight / pace_for(pace, reference_lang, lang) * MARGIN / rate
     return max(MIN_SECONDS, max(spoken, weight / MAX_PACE) + TAIL_S)
+
+
+# Sampler tuning (not pace, but the same kind of plain arithmetic about the model): how
+# strongly the sampler delays the fine codebook layers, per number of diffusion steps. The
+# library's 5.0 suits 32 steps; with fewer steps it leaves most of the detail to the last
+# ones (stutters, artefacts). Picked by the owner's listening test (0.4.1, m1-calm, rate 1.43;
+# 12 steps also on the three other bundled voices): (steps, penalty), ascending.
+_LAYER_PENALTIES = ((8, 0.0), (12, 2.0), (16, 2.0), (24, 3.5), (32, 5.0))
+
+
+def layer_penalty(steps: int) -> float:
+    """The sampler's layer penalty for ``steps``: linear between the measured points."""
+    low_steps, low = _LAYER_PENALTIES[0]
+    if steps <= low_steps:
+        return low
+    for high_steps, high in _LAYER_PENALTIES[1:]:
+        if steps <= high_steps:
+            return low + (high - low) * (steps - low_steps) / (high_steps - low_steps)
+        low_steps, low = high_steps, high
+    return low

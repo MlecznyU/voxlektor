@@ -93,7 +93,7 @@ voxlektor.adapters.audio.sounddevice_out:SoundDeviceOutput.set_callbacks(self, o
 voxlektor.adapters.audio.sounddevice_out:SoundDeviceOutput.start(self, chunk: voxlektor.domain.types.ChunkId, samples: object, sample_rate: int, *, lead_s: float = 0.0) -> None
 voxlektor.adapters.engines.omnivoice_mlx:ENGINE_API = 2
 voxlektor.adapters.engines.omnivoice_mlx:LANGS = {'pl': 'polish', 'en': 'english'}
-voxlektor.adapters.engines.omnivoice_mlx:NUM_STEPS = 16
+voxlektor.adapters.engines.omnivoice_mlx:NUM_STEPS = 12
 voxlektor.adapters.engines.omnivoice_mlx:OMNIVOICE_REVISION = '8fb0b754cad788aaefec690cd55c207e8a628f85'
 voxlektor.adapters.engines.omnivoice_mlx:OmniVoiceEngine() -> None
 voxlektor.adapters.engines.omnivoice_mlx:OmniVoiceEngine.PROMPT_FORMAT: int
@@ -579,7 +579,7 @@ voxlektor.domain.reading:Chunk.volume: int
 voxlektor.domain.reading:UnderrunTracker() -> None
 voxlektor.domain.reading:UnderrunTracker.on_queue_empty(self, more_expected: bool) -> None
 voxlektor.domain.reading:plan_reading(text: str, lang: Literal['auto', 'pl', 'en'], base_lang: Literal['pl', 'en'], rate: float, epoch: voxlektor.domain.types.Epoch, first_id: int, *, volume: int = 50, steps: int | None = None, cap_start: bool = True) -> list[voxlektor.domain.reading.Chunk]
-voxlektor.domain.settings:Settings(engine: voxlektor.domain.types.EngineId = 'omnivoice', voice: voxlektor.domain.types.VoiceName = 'v0-default', lang: Literal['auto', 'pl', 'en'] = 'auto', base_lang: Literal['pl', 'en'] = 'pl', rate: float = 1.0, volume: int = 50, idle_timeout_s: int = 600, autostart: bool = True, history: int = 20, ahead: int = 2, floor_grace_s: int = 8, steps: int = 12) -> None
+voxlektor.domain.settings:Settings(engine: voxlektor.domain.types.EngineId = 'omnivoice', voice: voxlektor.domain.types.VoiceName = 'm1-calm', lang: Literal['auto', 'pl', 'en'] = 'auto', base_lang: Literal['pl', 'en'] = 'pl', rate: float = 1.0, volume: int = 50, idle_timeout_s: int = 600, autostart: bool = True, history: int = 20, ahead: int = 2, floor_grace_s: int = 8, steps: int = 12) -> None
 voxlektor.domain.settings:Settings.ahead: int
 voxlektor.domain.settings:Settings.autostart: bool
 voxlektor.domain.settings:Settings.base_lang: Literal['pl', 'en']

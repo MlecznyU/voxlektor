@@ -34,7 +34,7 @@ type Ev = tuple[str, dict[str, object]]
 
 
 def _sim(*, grace: int = 8, ahead: int = 2) -> Simulator:
-    refs = [VoiceRef(n, Path(f"/voices/{n}/ref.wav"), n) for n in ("m1-calm", "v0-default")]
+    refs = [VoiceRef(n, Path(f"/voices/{n}/ref.wav"), n) for n in ("f2-narrator", "m1-calm")]
     clock = FakeClock()
     config = Settings(engine=EngineId("fake"), floor_grace_s=grace, ahead=ahead)
     session = Session(config, VoiceCatalog(InMemoryVoiceRepository(refs)), clock)

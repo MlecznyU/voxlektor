@@ -20,13 +20,13 @@ from voxlektor.domain.types import ChunkId, EngineId, Epoch
 from voxlektor.testing.fakes import FakeClock, FakeEngine, InMemoryVoiceRepository, MemoryOutput
 from voxlektor.testing.simulator import Simulator
 
-VOICE = "v0-default"
+VOICE = "m1-calm"
 SENTENCE = "The quick brown fox jumps over the lazy dog near the river bank while the sun rises."
 
 
 def _sim() -> Simulator:
     clock = FakeClock()
-    repo = InMemoryVoiceRepository([VoiceRef(VOICE, Path("/voices/v0/ref.wav"), "reference")])
+    repo = InMemoryVoiceRepository([VoiceRef(VOICE, Path("/voices/m1/ref.wav"), "reference")])
     session = Session(Settings(engine=EngineId("fake")), VoiceCatalog(repo), clock)
     return Simulator(session, FakeEngine(sample_rate=100), MemoryOutput(), clock)
 
@@ -58,7 +58,7 @@ def test_cancel_generation_drops_the_queued_jobs_of_those_epochs_only() -> None:
 
 def test_start_playback_hands_its_lead_to_the_output() -> None:
     clock = FakeClock()
-    repo = InMemoryVoiceRepository([VoiceRef(VOICE, Path("/voices/v0/ref.wav"), "reference")])
+    repo = InMemoryVoiceRepository([VoiceRef(VOICE, Path("/voices/m1/ref.wav"), "reference")])
     session = Session(Settings(engine=EngineId("fake")), VoiceCatalog(repo), clock)
     output = MemoryOutput(auto_complete=False)
     sim = Simulator(session, FakeEngine(sample_rate=100), output, clock)

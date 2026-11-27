@@ -25,7 +25,7 @@ domain | contracts   pure logic with no I/O and no numpy | public, versioned con
 src/voxlektor/
   __init__.py                 only __version__ (no imports, so that `vxl` starts fast)
   __main__.py                 -> entrypoints.cli.app:main
-  bundled_voices/<8>/{ref.wav,ref.txt,voice.toml}
+  bundled_voices/<4>/{ref.wav,ref.txt,voice.toml}
   bundled_cues/stopped_en.wav the STOPPED cue; made once by scripts/make_cues.py (real OmniVoice)
 
   contracts/                  PUBLIC, VERSIONED
@@ -67,7 +67,7 @@ src/voxlektor/
 
   adapters/                   technology; families independent of each other
     engines/omnivoice_mlx.py  OmniVoice via mlx-audio; pinned revision; returns numpy copies; NO file I/O; native rate via duration_s
-    engines/omnivoice_pace.py  OmniVoice pace: speech weight, the voice's reference pace, duration for a text at a rate; no MLX import
+    engines/omnivoice_pace.py  OmniVoice pace: speech weight, the voice's reference pace, duration for a text at a rate; the sampler's layer penalty per number of steps; no MLX import
     engines/omnivoice_model.py  ModelInfo of OmniVoice (repo, revision, size, license); no MLX import
     models/hf_cache.py        HfModelStore: pinned snapshot in the Hugging Face cache (is_present, download with progress)
     audio/sounddevice_out.py  AudioOutput on one continuous PortAudio stream; lead gaps; pause = silence

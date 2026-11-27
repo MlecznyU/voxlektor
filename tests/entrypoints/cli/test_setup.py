@@ -139,7 +139,7 @@ def test_mvp_config_without_marker_is_gated(
     fresh_wire: FakeWire, fresh_home: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     _config(fresh_home).parent.mkdir(parents=True)
-    _config(fresh_home).write_text('config_version = 1\nvoice = "f1-warm"\n[service]\nx = 1\n')
+    _config(fresh_home).write_text('config_version = 1\nvoice = "f2-narrator"\n[service]\nx = 1\n')
     assert main(["hello"]) == 1
     assert NOT_SET_UP in capsys.readouterr().err
 
@@ -176,7 +176,7 @@ def test_has_terminal_needs_both_stdin_and_stdout(monkeypatch: pytest.MonkeyPatc
 def test_setting_options_without_yes_exit_1(
     fresh_wire: FakeWire, terminal: None, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert main(["setup", "--voice", "f1-warm"]) == 1
+    assert main(["setup", "--voice", "f2-narrator"]) == 1
     assert "need --yes" in capsys.readouterr().err
 
 
@@ -206,7 +206,7 @@ def test_flag_mode_end_to_end_with_the_hidden_fake_engine(
         "--engine",
         "fake",
         "--voice",
-        "f1-warm",
+        "f2-narrator",
         "--base-lang",
         "en",
         "--rate",
@@ -224,7 +224,9 @@ def test_flag_mode_end_to_end_with_the_hidden_fake_engine(
         "engine": "fake",
         "setup_completed": True,
         "service": {"idle_timeout": "1h", "autostart": True},
-        "profiles": {"default": {"voice": "f1-warm", "base_lang": "en", "rate": 1.5, "volume": 70}},
+        "profiles": {
+            "default": {"voice": "f2-narrator", "base_lang": "en", "rate": 1.5, "volume": 70}
+        },
     }
     out = capsys.readouterr().out
     assert "volume = 70" in out
@@ -341,14 +343,14 @@ def test_profile_flag_mode_creates_the_profile_with_only_the_given_keys(
     fresh_wire: FakeWire, fresh_home: Path, hub: _Hub, capsys: pytest.CaptureFixture[str]
 ) -> None:
     hub.cached.add("mlx-community/OmniVoice-bf16")
-    argv = ["setup", "--yes", "--profile", "claude", "--voice", "m1-calm", "--rate", "1.0"]
+    argv = ["setup", "--yes", "--profile", "claude", "--voice", "f3-bright", "--rate", "1.0"]
     argv += ["--lang", "en", "--steps", "8"]
     assert main(argv) == 0
     data = _data(fresh_home)
     assert data == {
         "config_version": 2,
         "setup_completed": True,
-        "profiles": {"claude": {"voice": "m1-calm", "rate": 1.0, "lang": "en", "steps": 8}},
+        "profiles": {"claude": {"voice": "f3-bright", "rate": 1.0, "lang": "en", "steps": 8}},
     }
     out = capsys.readouterr().out
     assert "profile: claude" in out
@@ -514,17 +516,20 @@ def test_interactive_profile_setup_asks_only_profile_keys(
     assert main(["setup", "--yes", "--volume", "40"]) == 0
     fresh_wire.requests.clear()
     capsys.readouterr()
-    prompter = _script(monkeypatch, ["f1-warm", True, ENTER, ":set", 1.3, True, ENTER])
+    prompter = _script(monkeypatch, ["f2-narrator", True, ENTER, ":set", 1.3, True, ENTER])
     assert main(["setup", "--profile", "claude"]) == 0
     assert not any("Engine" in question for _, question, _ in prompter.asked)
-    assert prompter.asked[0][1].startswith("Voice (now v0-default, from default;")
+    assert prompter.asked[0][1].startswith("Voice (now m1-calm, from default;")
     data = _data(fresh_home)
-    assert cast(dict[str, object], data["profiles"])["claude"] == {"voice": "f1-warm", "rate": 1.3}
-    assert _default(data) == {"voice": "v0-default", "base_lang": "pl", "rate": 1.0, "volume": 40}
+    assert cast(dict[str, object], data["profiles"])["claude"] == {
+        "voice": "f2-narrator",
+        "rate": 1.3,
+    }
+    assert _default(data) == {"voice": "m1-calm", "base_lang": "pl", "rate": 1.0, "volume": 40}
     speaks = [req for req in fresh_wire.requests if req["cmd"] == "speak"]
     assert [(req["voice"], req["rate"], req["volume"]) for req in speaks] == [
-        ("f1-warm", 1.0, 40),
-        ("f1-warm", 1.3, 40),
+        ("f2-narrator", 1.0, 40),
+        ("f2-narrator", 1.3, 40),
     ]  # samples only: no test sentence after a profile run
     assert "shutdown" not in fresh_wire.cmds  # a profile never reaches the daemon: no restart
     captured = capsys.readouterr()
@@ -617,7 +622,7 @@ def test_check_after_setup_with_the_model_present_exits_0(
     fresh_wire: FakeWire, hub: _Hub, capsys: pytest.CaptureFixture[str]
 ) -> None:
     hub.cached.add("mlx-community/OmniVoice-bf16")
-    assert main(["setup", "--yes", "--voice", "m1-calm", "--volume", "70"]) == 0
+    assert main(["setup", "--yes", "--voice", "f3-bright", "--volume", "70"]) == 0
     capsys.readouterr()
     code, data = _check(capsys)
     assert code == 0
@@ -625,7 +630,7 @@ def test_check_after_setup_with_the_model_present_exits_0(
     assert data["setup_completed"] is True
     assert data["model"]["present"] is True
     assert data["settings"] == {
-        "voice": "m1-calm",
+        "voice": "f3-bright",
         "lang": "auto",
         "base_lang": "pl",
         "rate": 1.0,
@@ -689,7 +694,7 @@ def test_check_profile_reports_its_effective_settings(
     _config(fresh_home).parent.mkdir(parents=True)
     _config(fresh_home).write_text(
         "config_version = 2\nsetup_completed = true\n[service]\nautostart = false\n"
-        '[profiles.default]\nvoice = "f1-warm"\nvolume = 40\n'
+        '[profiles.default]\nvoice = "f2-narrator"\nvolume = 40\n'
         '[profiles.claude]\nrate = 1.1\nlang = "en"\nvolume = 500\n'
     )
     code = main(["setup", "--check", "--profile", "claude"])
@@ -700,7 +705,7 @@ def test_check_profile_reports_its_effective_settings(
     assert data["profile"] == "claude"
     assert data["profile_exists"] is True
     assert data["settings"] == {
-        "voice": "f1-warm",  # from default
+        "voice": "f2-narrator",  # from default
         "lang": "en",  # from the profile
         "base_lang": "pl",  # built-in
         "rate": 1.1,
@@ -830,13 +835,13 @@ def test_interactive_setup_end_to_end(
 ) -> None:
     prompter = _script(
         monkeypatch,
-        [ENTER, True, "f1-warm", True, "en", ENTER, ENTER, 60, True, ENTER, ENTER],
+        [ENTER, True, "f2-narrator", True, "en", ENTER, ENTER, 60, True, ENTER, ENTER],
     )
     assert main(["setup"]) == 0
     assert hub.downloads == ["mlx-community/OmniVoice-bf16"]
     assert "downloading the model: 100%" in prompter.said
     data = _data(fresh_home)
-    assert _default(data)["voice"] == "f1-warm"
+    assert _default(data)["voice"] == "f2-narrator"
     assert _default(data)["volume"] == 60
     assert data["setup_completed"] is True
     speaks = [req for req in fresh_wire.requests if req["cmd"] == "speak"]

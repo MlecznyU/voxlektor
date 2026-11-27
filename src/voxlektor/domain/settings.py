@@ -16,7 +16,7 @@ _VOLUME_MAX = 100
 _STEPS_MIN = 4
 _STEPS_MAX = 32
 _DEFAULT_ENGINE = EngineId("omnivoice")
-_DEFAULT_VOICE = VoiceName("v0-default")
+_DEFAULT_VOICE = VoiceName("m1-calm")
 
 
 @dataclass(frozen=True, slots=True)

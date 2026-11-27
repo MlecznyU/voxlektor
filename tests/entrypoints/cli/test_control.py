@@ -20,7 +20,7 @@ from voxlektor.testing.fakes import FakeClock
 STATUS = {
     "state": "WARM",
     "engine": "fake",
-    "voice": "v0-default",
+    "voice": "m1-calm",
     "idle_timeout_s": 600,
     "idle_remaining_s": 590.5,
     "queued": 0,
@@ -157,7 +157,7 @@ def test_status_lines(wire: FakeWire, capsys: pytest.CaptureFixture[str]) -> Non
     out = capsys.readouterr().out
     assert out.splitlines()[0] == "state: WARM"
     assert "engine: fake" in out
-    assert "voice: v0-default" in out
+    assert "voice: m1-calm" in out
     assert "idle: unloads in 9m50s" in out
     assert "RAM" not in out
 

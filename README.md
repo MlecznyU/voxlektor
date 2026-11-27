@@ -122,8 +122,8 @@ Exit codes: `0` ok, `1` user error (bad input or option, unknown voice, invalid 
 `2` service unavailable (daemon failed or does not answer, engine or audio failure),
 `3` unsupported platform, `130` interrupted with Ctrl+C.
 
-Bundled voices: `v0-default`, `f1-warm`, `f2-narrator`, `f3-bright`, `m1-calm`, `m2-narrator`,
-`m3-casual`, `zoe-spark` (cheerful, quick).
+Bundled voices: `f2-narrator`, `f3-bright`, `m1-calm` (the default), `zoe-spark` (cheerful,
+quick).
 
 ## Configuration
 
@@ -144,7 +144,7 @@ autostart = true       # false = read in the calling process, without a daemon
 floor_grace = "8s"     # how long a paused owner keeps the floor while another waits; 0 = at once
 
 [profiles.default]
-voice = "v0-default"
+voice = "m1-calm"
 lang = "auto"       # auto, pl or en
 base_lang = "pl"    # pl or en; see "Language detection"
 rate = 1.0          # 0.5 to 3.0; 0.75 to 1.5 spoken by the model itself
@@ -203,7 +203,7 @@ the resolved values travel with every request. `vxl config voice NAME` still wri
 | `config.toml` key | Environment variable | Default |
 |---|---|---|
 | `engine` | `VOXLEKTOR_ENGINE` | `omnivoice` |
-| `voice` | `VOXLEKTOR_VOICE` | `v0-default` |
+| `voice` | `VOXLEKTOR_VOICE` | `m1-calm` |
 | `lang` | `VOXLEKTOR_LANG` | `auto` |
 | `base_lang` | `VOXLEKTOR_BASE_LANG` | `pl` |
 | `rate` | `VOXLEKTOR_RATE` | `1.0` |
@@ -243,7 +243,10 @@ silence are kept short, so the first audio comes quickly.
 
 Rate: from 0.75 to 1.5 the model itself speaks at the requested pace (natural, nothing
 stretched); outside that band it speaks at 1.0 and the audio is time-stretched. `steps` (4 to
-32, default 12) trades quality for speed: 8 steps generate about twice as fast as 16.
+32, default 12) trades quality for speed: 8 steps generate about twice as fast as 16. Since
+0.4.1 the sampler is tuned per number of steps (with few steps the fine audio layers are no
+longer left to the last ones), which removes most of the stutters heard at 12; at 32 it
+behaves as the library does.
 
 ## Cues
 
@@ -281,7 +284,9 @@ by audio time (below 1.0 is faster than real time).
 
 Measured 2026-11-12 on a Mac M4, 32 GB, OmniVoice `mlx-community/OmniVoice-bf16` at revision
 `8fb0b754cad788aaefec690cd55c207e8a628f85`, 16 steps, model already warm. Model load plus the
-first reading took 29.5 s; the whole run took 525 s.
+first reading took 29.5 s; the whole run took 525 s. (`v0-default` was a bundled voice and the
+default at that time; it has since been removed, and the script now reads `m1-calm`,
+`f2-narrator` and `f3-bright`.)
 
 | voice | rate | lang | first_audio_s | underruns | gen/audio ratio |
 |---|---|---|---|---|---|
@@ -354,7 +359,7 @@ downloaded from Hugging Face on first use (or by `vxl setup`) and comes with its
   Emilia dataset). OmniVoice's own code is Apache 2.0.
 - The model's **audio tokenizer** is derived from Higgs Audio v2 and is subject to Boson AI's
   own license for it.
-- The **8 bundled voices** (`src/voxlektor/bundled_voices`) are synthetic: each reference sample
+- The **4 bundled voices** (`src/voxlektor/bundled_voices`) are synthetic: each reference sample
   was designed from a text description with VoxCPM2 (Apache 2.0). They are not recordings of
   real people.
 - Do not use voxlektor to clone or impersonate anyone's voice without their consent, or for

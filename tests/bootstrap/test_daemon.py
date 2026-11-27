@@ -137,7 +137,7 @@ def test_default_platform_installs_bundled_voices_under_the_config_dir(
         await asyncio.wait_for(runner, TIMEOUT)
 
     asyncio.run(main())
-    assert (short_tmp / "config" / "voices" / "v0-default" / "voice.toml").is_file()
+    assert (short_tmp / "config" / "voices" / "m1-calm" / "voice.toml").is_file()
     assert not (short_tmp / "run" / "voxlektor.sock").exists()
 
 

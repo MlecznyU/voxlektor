@@ -9,13 +9,9 @@ from voxlektor.contracts.engine import VoiceRef
 from voxlektor.domain.errors import UnknownVoice
 
 BUNDLED = [
-    "f1-warm",
     "f2-narrator",
     "f3-bright",
     "m1-calm",
-    "m2-narrator",
-    "m3-casual",
-    "v0-default",
     "zoe-spark",
 ]
 
@@ -30,7 +26,7 @@ def test_names_empty_for_missing_root(tmp_path: Path) -> None:
     assert FsVoiceRepository(tmp_path / "absent").names() == []
 
 
-def test_install_bundled_creates_all_seven(tmp_path: Path) -> None:
+def test_install_bundled_creates_all_four(tmp_path: Path) -> None:
     repo = installed(tmp_path)
     assert repo.names() == BUNDLED
     for name in BUNDLED:
@@ -120,7 +116,7 @@ def test_ref_text_broken_after_listing_is_unknown_voice(
 
 def test_install_bundled_never_overwrites_edited_text(tmp_path: Path) -> None:
     repo = installed(tmp_path)
-    edited = tmp_path / "voices" / "f1-warm" / "ref.txt"
+    edited = tmp_path / "voices" / "f2-narrator" / "ref.txt"
     edited.write_text("my words", encoding="utf-8")
     repo.install_bundled()
     assert edited.read_text(encoding="utf-8") == "my words"
@@ -128,7 +124,7 @@ def test_install_bundled_never_overwrites_edited_text(tmp_path: Path) -> None:
 
 def test_install_bundled_keeps_unknown_extra_file(tmp_path: Path) -> None:
     repo = installed(tmp_path)
-    extra = tmp_path / "voices" / "f1-warm" / "notes.md"
+    extra = tmp_path / "voices" / "f2-narrator" / "notes.md"
     extra.write_text("keep me", encoding="utf-8")
     repo.install_bundled()
     assert extra.read_text(encoding="utf-8") == "keep me"
@@ -136,9 +132,9 @@ def test_install_bundled_keeps_unknown_extra_file(tmp_path: Path) -> None:
 
 def test_install_bundled_restores_a_missing_file(tmp_path: Path) -> None:
     repo = installed(tmp_path)
-    (tmp_path / "voices" / "f1-warm" / "voice.toml").unlink()
+    (tmp_path / "voices" / "f2-narrator" / "voice.toml").unlink()
     repo.install_bundled()
-    assert (tmp_path / "voices" / "f1-warm" / "voice.toml").is_file()
+    assert (tmp_path / "voices" / "f2-narrator" / "voice.toml").is_file()
 
 
 def test_cache_round_trip(tmp_path: Path) -> None:

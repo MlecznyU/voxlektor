@@ -15,7 +15,7 @@ from voxlektor.entrypoints.cli.output import duration, exit_code, message, statu
 BASE: dict[str, object] = {
     "state": "COLD",
     "engine": "omnivoice",
-    "voice": "v0-default",
+    "voice": "m1-calm",
     "idle_timeout_s": 600,
     "idle_remaining_s": None,
     "queued": 0,
@@ -64,7 +64,7 @@ def test_cold_daemon() -> None:
     assert status_lines(BASE) == [
         "state: COLD",
         "engine: omnivoice",
-        "voice: v0-default",
+        "voice: m1-calm",
         "idle: timeout 10m",
         "reading: none",
     ]
@@ -86,7 +86,7 @@ def test_warm_playing_daemon_with_metrics_and_error() -> None:
     assert status_lines(data) == [
         "state: WARM",
         "engine: omnivoice",
-        "voice: v0-default",
+        "voice: m1-calm",
         "idle: timeout 10m",
         "reading: playing, 2 queued",
         "last: 3 chunks, first audio 0.42 s, gen 1.50 s, audio 9.00 s, 1 underruns",

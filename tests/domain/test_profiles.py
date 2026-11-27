@@ -25,7 +25,7 @@ def test_key_sets() -> None:
 
 def test_builtins_only() -> None:
     settings, sources = resolve(profile="default", profiles={}, globals_={}, env={}, flags={})
-    assert settings.voice == "v0-default"
+    assert settings.voice == "m1-calm"
     assert sources["voice"] == "builtin"
     assert sources["engine"] == "builtin"
 

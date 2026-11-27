@@ -50,7 +50,7 @@ TEXTS = st.sampled_from(
         "   ",
     ]
 )
-VOICES = st.sampled_from([None, "v0-default", "m1-calm"])
+VOICES = st.sampled_from([None, "m1-calm", "f2-narrator"])
 DURATIONS = st.sampled_from(["0", "5s", "30s", "1m", "10m", "bad"])
 
 
@@ -97,7 +97,7 @@ class _FlakyEngine(FakeEngine):
 class SessionMachine(RuleBasedStateMachine):
     def __init__(self) -> None:
         super().__init__()
-        refs = [VoiceRef(n, Path(f"/voices/{n}/ref.wav"), n) for n in ("m1-calm", "v0-default")]
+        refs = [VoiceRef(n, Path(f"/voices/{n}/ref.wav"), n) for n in ("f2-narrator", "m1-calm")]
         clock = FakeClock()
         session = Session(
             Settings(engine=EngineId("fake"), idle_timeout_s=60),
@@ -147,7 +147,7 @@ class SessionMachine(RuleBasedStateMachine):
         return status["queued"] == 0 and status["playing"] is False
 
     def _note_voice(self, voice: str | None, *, replaces: bool) -> None:
-        name = voice if voice is not None else "v0-default"
+        name = voice if voice is not None else "m1-calm"
         self.spoken_voices.add(name)
         if replaces:
             self.reading_voices = {name}

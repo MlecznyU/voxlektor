@@ -175,10 +175,10 @@ def test_autostart_off_reads_in_this_process(
         return 0
 
     monkeypatch.setattr(oneshot, "run", fake_run)
-    assert main(["-v", "m1-calm", "-r", "1.5", "hello", "there"]) == 0
+    assert main(["-v", "f2-narrator", "-r", "1.5", "hello", "there"]) == 0
     ((text, settings),) = seen
     assert text == "hello there"
-    assert settings.voice == "m1-calm"
+    assert settings.voice == "f2-narrator"
     assert settings.rate == 1.5
     assert settings.autostart is False
     assert wire.requests == []

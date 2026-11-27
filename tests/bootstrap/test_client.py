@@ -226,13 +226,13 @@ def test_sample_is_spoken_now_and_waited_for(
             {"state": "warm", "playing": False, "queued": 0},
         ],
     )
-    DaemonSamplePlayer(build_client({})).play("Hello.", "f1-warm", "en", 1.25, 70)
+    DaemonSamplePlayer(build_client({})).play("Hello.", "f3-bright", "en", 1.25, 70)
     assert daemon.ensured == 1
     speak = daemon.requests[0]
     assert speak == {
         "cmd": "speak",
         "text": "Hello.",
-        "voice": "f1-warm",
+        "voice": "f3-bright",
         "lang": "en",
         "base_lang": "en",
         "rate": 1.25,
@@ -314,11 +314,11 @@ def test_setup_client_skips_invalid_env_values_with_a_warning(
     _write_config(home, "volume = 30\n")
     monkeypatch.setenv("VOXLEKTOR_RATE", "fast")
     monkeypatch.setenv("VOXLEKTOR_VOLUME", "101")
-    monkeypatch.setenv("VOXLEKTOR_VOICE", "f1-warm")
+    monkeypatch.setenv("VOXLEKTOR_VOICE", "f3-bright")
     warnings: list[str] = []
     ctx, current = build_setup_client(warnings.append)
     assert current == Settings(volume=30)  # the file's values only, never the env's
-    assert ctx.settings == Settings(voice=VoiceName("f1-warm"), volume=30)
+    assert ctx.settings == Settings(voice=VoiceName("f3-bright"), volume=30)
     assert warnings == [
         "ignoring invalid VOXLEKTOR_RATE in the environment: "
         "VOXLEKTOR_RATE: invalid value 'fast' for rate",
@@ -356,8 +356,8 @@ def test_setup_adapters_are_the_hf_store_and_the_questionary_prompter() -> None:
 
 def test_catalog_lists_the_bundled_voices(home: Path) -> None:
     names = build_client({}).catalog().list()
-    assert "v0-default" in names
-    assert (home / "config" / "voices" / "v0-default").is_dir()
+    assert "m1-calm" in names
+    assert (home / "config" / "voices" / "m1-calm").is_dir()
 
 
 # ---------------------------------------------------------------- profiles

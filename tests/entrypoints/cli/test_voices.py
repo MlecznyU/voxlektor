@@ -13,9 +13,9 @@ def test_lists_bundled_voices_and_marks_the_default(
 ) -> None:
     assert main(["voices"]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert "* v0-default" in lines
-    assert "  m1-calm" in lines
-    assert len(lines) == 8
+    assert "* m1-calm" in lines
+    assert "  f2-narrator" in lines
+    assert len(lines) == 4
     assert wire.requests == []
 
 
@@ -26,19 +26,19 @@ def test_marker_follows_the_configured_voice(
     assert main(["voices"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert "* f2-narrator" in lines
-    assert "  v0-default" in lines
+    assert "  m1-calm" in lines
 
 
 def test_voices_json(
     wire: FakeWire, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("VOXLEKTOR_VOICE", "m1-calm")
+    monkeypatch.setenv("VOXLEKTOR_VOICE", "f3-bright")
     assert main(["voices", "--json"]) == 0
     out = capsys.readouterr().out
     assert out.count("\n") == 1
     data = json.loads(out)
-    assert data["default"] == "m1-calm"
-    assert len(data["voices"]) == 8
+    assert data["default"] == "f3-bright"
+    assert len(data["voices"]) == 4
     assert data["voices"] == sorted(data["voices"])
-    assert "v0-default" in data["voices"]
+    assert "m1-calm" in data["voices"]
     assert wire.requests == []

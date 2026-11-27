@@ -107,7 +107,7 @@ protocol.
 
 ```
 > {"cmd":"status","v":1,"id":"6"}
-< {"v":1,"id":"6","ok":true,"data":{"state":"WARM","engine":"omnivoice","voice":"v0-default",
+< {"v":1,"id":"6","ok":true,"data":{"state":"WARM","engine":"omnivoice","voice":"m1-calm",
     "idle_timeout_s":600,"idle_remaining_s":590.5,"queued":0,"playing":false,"paused":false,
     "underruns":0,"first_audio_s":0.42,"chunks":3,"gen_seconds":1.5,"audio_seconds":9.0,
     "last_error":null,"caps":["back","idle","load","pause","resume","shutdown","skip","speak",
@@ -426,7 +426,7 @@ on stderr and skipped: the line still comes, with the next layer's value and sou
 Only a file that is no valid TOML exits `1` (no JSON line).
 
 ```json
-{"profiles": [{"name": "default", "values": {"voice": "v0-default", "rate": 1.0, "...": "..."}, "sources": {"voice": "builtin", "rate": "builtin", "...": "..."}}]}
+{"profiles": [{"name": "default", "values": {"voice": "m1-calm", "rate": 1.0, "...": "..."}, "sources": {"voice": "builtin", "rate": "builtin", "...": "..."}}]}
 ```
 
 ## `vxl setup --yes --progress json`

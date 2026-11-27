@@ -29,13 +29,9 @@ class _Repo:
 
 
 BUNDLED = [
-    "v0-default",
-    "f1-warm",
+    "m1-calm",
     "f2-narrator",
     "f3-bright",
-    "m1-calm",
-    "m2-narrator",
-    "m3-casual",
     "zoe-spark",
 ]
 

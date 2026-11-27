@@ -31,7 +31,7 @@ from voxlektor.bootstrap.daemon import Daemon, build_daemon
 from voxlektor.domain.settings import Settings
 from voxlektor.domain.types import ChunkId, Lang
 
-VOICES = ("v0-default", "f2-narrator", "m1-calm")
+VOICES = ("m1-calm", "f2-narrator", "f3-bright")
 RATES = (1.0, 1.25, 1.5)
 LANGS: tuple[Lang, ...] = ("pl", "en")
 TEXTS: dict[Lang, str] = {

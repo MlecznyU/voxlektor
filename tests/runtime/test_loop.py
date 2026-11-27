@@ -47,8 +47,8 @@ from voxlektor.runtime.loop import CoreLoop
 from voxlektor.testing.fakes import FakeEngine, InMemoryVoiceRepository
 
 TIMEOUT = 10.0
-VOICE = "v0-default"
-REF = VoiceRef(VOICE, Path("/voices/v0-default/ref.wav"), "reference transcript")
+VOICE = "m1-calm"
+REF = VoiceRef(VOICE, Path("/voices/m1-calm/ref.wav"), "reference transcript")
 # Under the first-chunk cap (120) and above the merge threshold (60): one chunk per paragraph.
 SENTENCE = (
     "The quick brown fox jumps over the lazy dog near the river bank while the morning sun "

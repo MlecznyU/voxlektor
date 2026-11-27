@@ -45,7 +45,7 @@ from voxlektor.domain.types import ChunkId, EngineId, Epoch, Lang, LangPref
 from voxlektor.testing.fakes import FakeClock, FakeEngine, InMemoryVoiceRepository, MemoryOutput
 from voxlektor.testing.simulator import SimulationError, Simulator
 
-VOICES = ("m1-calm", "v0-default")
+VOICES = ("f2-narrator", "m1-calm")
 STATUS_KEYS = {
     "state",
     "engine",
@@ -166,16 +166,16 @@ def test_voice_prompt_is_prepared_once_per_voice_per_load() -> None:
     sim.handle(_speak(_text("b")))
     assert _count(sim, PrepareVoice) == 1
     assert sim.engine.prepare_calls == 1
-    sim.handle(_speak(_text("c"), voice="m1-calm"))
-    assert [e.ref.name for e in _of(sim, PrepareVoice)] == ["v0-default", "m1-calm"]
+    sim.handle(_speak(_text("c"), voice="f2-narrator"))
+    assert [e.ref.name for e in _of(sim, PrepareVoice)] == ["m1-calm", "f2-narrator"]
     sim.handle(Unload())
     sim.handle(_speak(_text("d")))
-    assert [e.ref.name for e in _of(sim, PrepareVoice)] == ["v0-default", "m1-calm", "v0-default"]
+    assert [e.ref.name for e in _of(sim, PrepareVoice)] == ["m1-calm", "f2-narrator", "m1-calm"]
     assert [g.voice for g in _of(sim, Generate)] == [
-        "v0-default",
-        "v0-default",
         "m1-calm",
-        "v0-default",
+        "m1-calm",
+        "f2-narrator",
+        "m1-calm",
     ]
 
 
@@ -583,7 +583,7 @@ def test_prompt_failure_counter_resets_with_a_new_reading() -> None:
     sim.auto_run = False
     sim.handle(_speak(_text("a")))
     sim.step()  # load: PrepareVoice is queued
-    sim.apply(sim.session.on_prompt_failed("v0-default", "bad ref"))
+    sim.apply(sim.session.on_prompt_failed("m1-calm", "bad ref"))
     sim.run_until_idle()
     assert sim.cues == [Cue.RETRY]
     sim.handle(Unload())
@@ -591,7 +591,7 @@ def test_prompt_failure_counter_resets_with_a_new_reading() -> None:
     sim.step()  # unload
     sim.step()  # load again: PrepareVoice is queued
     assert sim.status()["state"] == "warm"
-    sim.apply(sim.session.on_prompt_failed("v0-default", "bad ref"))
+    sim.apply(sim.session.on_prompt_failed("m1-calm", "bad ref"))
     assert sim.cues == [Cue.RETRY, Cue.RETRY]
     sim.run_until_idle()
     assert sim.status()["last_error"] is None
@@ -600,29 +600,29 @@ def test_prompt_failure_counter_resets_with_a_new_reading() -> None:
 def test_stale_prompt_failures_play_no_cue() -> None:
     sim = _sim()
     sim.handle(_speak(_text("a")))
-    assert sim.session.on_prompt_failed("m1-calm", "never requested") == []
-    assert sim.session.on_prompt_failed("v0-default", "already ready") == []
+    assert sim.session.on_prompt_failed("f2-narrator", "never requested") == []
+    assert sim.session.on_prompt_failed("m1-calm", "already ready") == []
     sim.auto_run = False
-    sim.handle(_speak(_text("b"), voice="m1-calm"))  # PrepareVoice(m1-calm) is queued
+    sim.handle(_speak(_text("b"), voice="f2-narrator"))  # PrepareVoice(f2-narrator) is queued
     sim.handle(StopReading())
     # The voice was requested in this load, but no reading needs it any more.
-    assert sim.session.on_prompt_failed("m1-calm", "late") == []
+    assert sim.session.on_prompt_failed("f2-narrator", "late") == []
     assert sim.cues == []
     assert sim.status()["last_error"] is None
-    sim.handle(_speak(_text("c"), voice="m1-calm"))  # asks for the prompt again
+    sim.handle(_speak(_text("c"), voice="f2-narrator"))  # asks for the prompt again
     sim.run_until_idle()
-    assert [p.ref.name for p in _of(sim, PrepareVoice)] == ["v0-default", "m1-calm", "m1-calm"]
+    assert [p.ref.name for p in _of(sim, PrepareVoice)] == ["m1-calm", "f2-narrator", "f2-narrator"]
     assert _played_tags(sim) == ["a", "c"]
 
 
 def test_prompt_failure_for_a_replaced_reading_is_ignored() -> None:
     sim = _sim(engine=FakeEngine(sample_rate=100, fail_prepare=1))
     sim.auto_run = False
-    sim.handle(_speak(_text("m"), voice="m1-calm", now=True))
-    sim.step()  # load: PrepareVoice(m1-calm) is queued
+    sim.handle(_speak(_text("m"), voice="f2-narrator", now=True))
+    sim.step()  # load: PrepareVoice(f2-narrator) is queued
     sim.handle(_speak(_text("n1", "n2", "n3"), now=True))
-    sim.run_until_idle()  # the m1-calm prepare fails: no reading needs that voice any more
-    assert sim.session.on_prompt_failed("m1-calm", "late again") == []
+    sim.run_until_idle()  # the f2-narrator prepare fails: no reading needs that voice any more
+    assert sim.session.on_prompt_failed("f2-narrator", "late again") == []
     assert sim.cues == []
     assert sim.status()["last_error"] is None
     assert [p.fresh for p in _of(sim, PrepareVoice)] == [False, False]
@@ -631,8 +631,8 @@ def test_prompt_failure_for_a_replaced_reading_is_ignored() -> None:
 def test_prompt_failure_after_stop_and_another_voice_is_ignored() -> None:
     sim = _sim(engine=FakeEngine(sample_rate=100, fail_prepare=1))
     sim.auto_run = False
-    sim.handle(_speak(_text("m"), voice="m1-calm"))
-    sim.step()  # load: PrepareVoice(m1-calm) is queued
+    sim.handle(_speak(_text("m"), voice="f2-narrator"))
+    sim.step()  # load: PrepareVoice(f2-narrator) is queued
     sim.handle(StopReading())
     sim.handle(_speak(_text("n1", "n2")))
     sim.run_until_idle()
@@ -662,12 +662,12 @@ def test_every_engine_load_gets_the_full_prompt_ladder() -> None:
     sim.auto_run = False
     sim.handle(_speak(_text("BOOM", "b")))
     sim.step()  # load: PrepareVoice is queued
-    sim.apply(sim.session.on_prompt_failed("v0-default", "bad ref"))  # retried fresh
+    sim.apply(sim.session.on_prompt_failed("m1-calm", "bad ref"))  # retried fresh
     while _count(sim, LoadEngine) < 2:  # the generation ladder reloads the engine
         sim.step()
     sim.step()  # the second load: PrepareVoice is queued again
     assert sim.status()["state"] == "warm"
-    sim.apply(sim.session.on_prompt_failed("v0-default", "bad ref"))
+    sim.apply(sim.session.on_prompt_failed("m1-calm", "bad ref"))
     assert Cue.STOPPED not in sim.cues
     sim.run_until_idle()
     assert sim.cues == [Cue.RETRY] * 4
@@ -840,7 +840,7 @@ def test_stale_generation_callbacks_are_ignored_or_dropped() -> None:
     assert session.on_generated(current.epoch, ChunkId(999), 1.0, 0.5) == [
         DropAudio((ChunkId(999),))
     ]
-    assert session.on_prompt_ready("m1-calm") == []
+    assert session.on_prompt_ready("f2-narrator") == []
     assert sim.status()["last_error"] is None
 
 
@@ -1123,10 +1123,10 @@ def test_speak_uses_settings_defaults_and_overrides() -> None:
     sim = _sim(settings)
     sim.handle(Speak(_text("a"), None, None, None, False))
     first = _of(sim, Generate)[0]
-    assert (first.voice, first.chunk.lang, first.chunk.rate) == ("v0-default", "pl", 1.5)
-    sim.handle(Speak(_text("b"), "m1-calm", "en", 1.25, False))
+    assert (first.voice, first.chunk.lang, first.chunk.rate) == ("m1-calm", "pl", 1.5)
+    sim.handle(Speak(_text("b"), "f2-narrator", "en", 1.25, False))
     second = _of(sim, Generate)[1]
-    assert (second.voice, second.chunk.lang, second.chunk.rate) == ("m1-calm", "en", 1.25)
+    assert (second.voice, second.chunk.lang, second.chunk.rate) == ("f2-narrator", "en", 1.25)
 
 
 def test_unknown_voice_is_an_error() -> None:
@@ -1155,7 +1155,7 @@ def test_status_contains_every_key_and_caps() -> None:
     assert status == {
         "state": "cold",
         "engine": "fake",
-        "voice": "v0-default",
+        "voice": "m1-calm",
         "idle_timeout_s": 600,
         "idle_remaining_s": None,
         "queued": 0,
@@ -1179,11 +1179,11 @@ def test_status_contains_every_key_and_caps() -> None:
 def test_status_reports_the_reading_voice_and_metrics() -> None:
     sim = _sim(auto_complete=False)
     sim.auto_run = False
-    sim.handle(_speak(_text("a", "b"), voice="m1-calm"))
+    sim.handle(_speak(_text("a", "b"), voice="f2-narrator"))
     sim.advance(1.5)
     sim.run_until_idle()
     status = sim.status()
-    assert status["voice"] == "m1-calm"
+    assert status["voice"] == "f2-narrator"
     assert status["playing"] is True
     assert status["first_audio_s"] == pytest.approx(1.5)
     assert status["chunks"] == 2
@@ -1246,7 +1246,7 @@ def test_simulator_rejects_generate_while_not_warm() -> None:
     assert sim.status()["state"] == "loading"
     chunk = Chunk(ChunkId(1), "text", "en", 1.0, Epoch(0))
     with pytest.raises(SimulationError, match="not warm"):
-        sim.apply([Generate(chunk, "v0-default")])
+        sim.apply([Generate(chunk, "m1-calm")])
 
 
 def test_simulator_rejects_generate_without_a_prompt() -> None:
@@ -1254,7 +1254,7 @@ def test_simulator_rejects_generate_without_a_prompt() -> None:
     sim.handle(_speak(_text("a")))
     chunk = Chunk(ChunkId(99), "text", "en", 1.0, Epoch(0))
     with pytest.raises(SimulationError, match="without a prompt"):
-        sim.apply([Generate(chunk, "m1-calm")])
+        sim.apply([Generate(chunk, "f2-narrator")])
 
 
 def test_simulator_rejects_playback_while_output_is_paused() -> None:

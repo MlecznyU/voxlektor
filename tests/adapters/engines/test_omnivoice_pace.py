@@ -11,6 +11,7 @@ from voxlektor.adapters.engines.omnivoice_pace import (
     MIN_SECONDS,
     PACE_RANGE,
     TAIL_S,
+    layer_penalty,
     pace_for,
     ref_lang,
     ref_pace,
@@ -122,3 +123,28 @@ def test_target_seconds_uses_the_language_pace(monkeypatch: pytest.MonkeyPatch) 
 def test_target_seconds_rejects_a_non_positive_rate(rate: float) -> None:
     with pytest.raises(ValueError, match="rate"):
         target_seconds("abc", "pl", 10.0, "pl", rate)
+
+
+@pytest.mark.parametrize(
+    ("steps", "expected"),
+    [
+        (4, 0.0),  # below the first measured point: its value
+        (8, 0.0),
+        (10, 1.0),  # halfway between 8 and 12
+        (12, 2.0),
+        (14, 2.0),
+        (16, 2.0),
+        (20, 2.75),  # halfway between 16 and 24
+        (24, 3.5),
+        (28, 4.25),
+        (32, 5.0),  # the library's own value
+        (40, 5.0),  # above the last measured point: its value
+    ],
+)
+def test_layer_penalty_follows_the_listening_test(steps: int, expected: float) -> None:
+    assert layer_penalty(steps) == pytest.approx(expected)
+
+
+def test_layer_penalty_never_decreases_with_more_steps() -> None:
+    values = [layer_penalty(steps) for steps in range(1, 41)]
+    assert values == sorted(values)

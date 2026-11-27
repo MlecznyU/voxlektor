@@ -37,11 +37,11 @@ OMNI = ModelInfo(
 )
 OPEN = replace(OMNI, engine_id="open", title="Open engine", commercial_use=True)
 FAKE = replace(OMNI, engine_id="fake", title="Fake", repo="", hidden=True)
-VOICES = ["f1-calm", "m1-warm", "v0-default"]
+VOICES = ["f1-calm", "m1-calm", "m1-warm"]
 CURRENT = Settings()
 DEFAULT_VALUES = {
     "engine": "omnivoice",
-    "voice": "v0-default",
+    "voice": "m1-calm",
     "base_lang": "pl",
     "rate": "1.0",
     "volume": "50",
@@ -101,7 +101,7 @@ def test_enter_everywhere_keeps_the_current_values_and_marks_completed() -> None
     ]
     assert [default for _, _, default in prompter.asked] == [
         "omnivoice",
-        "v0-default",
+        "m1-calm",
         True,
         "pl",
         1.0,
@@ -473,7 +473,7 @@ def test_profile_questions_show_the_effective_value_and_its_source() -> None:
         Option(SET, "set quality steps for this profile"),
     ]
     assert prompter.options[0] == [
-        Option(SAME, "same as default (v0-default)"),
+        Option(SAME, "same as default (m1-calm)"),
         *[Option(voice, voice) for voice in VOICES],
     ]
     assert prompter.options[1][0] == Option(SAME, "same as default (pl: Polish)")
@@ -517,10 +517,10 @@ def test_same_as_default_removes_the_profile_values() -> None:
     assert prompter.asked[6][2] == SET  # and the steps: Enter keeps them
     assert prompter.asked[7] == ("number", "Steps (4 to 32; fewer = faster)", 8)
     assert store.profiles["claude"] == {"steps": 8}
-    assert result.values["voice"] == "v0-default"
+    assert result.values["voice"] == "m1-calm"
     assert result.values["rate"] == "1.0"
     assert result.changed is True
-    assert player.played == [(PL_SAMPLE, "v0-default", "pl", 1.5, 50)]  # the rate it had then
+    assert player.played == [(PL_SAMPLE, "m1-calm", "pl", 1.5, 50)]  # the rate it had then
 
 
 def test_setting_values_writes_only_those_keys_even_when_equal_to_default() -> None:
@@ -649,17 +649,17 @@ def _profile_flags(  # noqa: PLR0913  # keyword-only overrides of the defaults
 
 def test_profile_flags_create_the_profile_and_store_only_the_given_keys() -> None:
     store = InMemorySettingsStore({"rate": 1.2})
-    flags: dict[str, object] = {"voice": "v0-default", "rate": 1.0, "volume": None, "steps": 8}
+    flags: dict[str, object] = {"voice": "m1-calm", "rate": 1.0, "volume": None, "steps": 8}
     result = _profile_flags(flags, store=store)
     assert store.profile_writes == [
-        ("claude", "voice", "v0-default"),  # equal to the built-in default, still stored
+        ("claude", "voice", "m1-calm"),  # equal to the built-in default, still stored
         ("claude", "rate", "1.0"),  # the built-in value, over default's 1.2
         ("claude", "steps", "8"),
     ]
     assert store.writes == []
     assert store.completed is True
     assert result.values == {
-        "voice": "v0-default",
+        "voice": "m1-calm",
         "lang": "auto",
         "base_lang": "pl",
         "rate": "1.0",
